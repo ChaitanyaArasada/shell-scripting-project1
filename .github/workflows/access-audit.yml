@@ -1,0 +1,36 @@
+name: Daily repository access audit
+
+on:
+  schedule:
+    - cron: "0 10 * * *"
+      timezone: "Asia/Kolkata"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out audit scripts
+        uses: actions/checkout@v4
+
+      - name: Generate access and commit report
+        env:
+          GH_TOKEN: ${{ secrets.AUDIT_GH_TOKEN }}
+          AUDIT_REPOSITORIES: ${{ vars.AUDIT_REPOSITORIES }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes jq
+          bash github-api/list-users.sh > audit-report.md
+
+      - name: Email the report
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ vars.MAIL_TO }}
+        run: python3 github-api/send-report.py
