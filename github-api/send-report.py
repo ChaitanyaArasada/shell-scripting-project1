@@ -16,7 +16,7 @@ username = os.environ.get("SMTP_USERNAME", "")
 password = os.environ.get("SMTP_PASSWORD", "")
 sender = os.environ.get("MAIL_FROM") or username
 recipient = os.environ.get("MAIL_TO") or "chaitanyaarasada300@gmail.com"
-port = int(os.environ.get("SMTP_PORT", "587"))
+port = int(os.environ.get("SMTP_PORT") or "587")
 
 missing = [
     name
