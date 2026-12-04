@@ -6,16 +6,17 @@ For organization-owned repositories, GitHub's collaborator endpoint includes out
 
 ## Run locally
 
-Requirements: Bash, curl, and jq.
+Requirements: Bash, GNU date, curl, and jq.
 
-Set a GitHub token and a newline-separated list of repositories:
+Set a GitHub token and repository names:
 
-    export GH_TOKEN="your-read-only-token"
-    export AUDIT_REPOSITORIES="owner/private-repo
-    owner/another-private-repo"
+    export GH_TOKEN="your-token"
+    export AUDIT_REPOSITORIES="owner/private-repo"
+    # For multiple repositories, use one name per line:
+    AUDIT_REPOSITORIES="$(printf '%s\n' owner/private-repo owner/another-private-repo)"
     bash github-api/list-users.sh
 
-Use a fine-grained personal access token with Metadata: read access to every target repository. The authenticated account must be able to view the repositories and their access lists. For a classic personal access token, GitHub documents the repo and read:org scopes for this endpoint. Organization policies or SSO may also require token approval.
+The API request is read-only and a fine-grained token needs Metadata: read access to every target repository. GitHub also requires the authenticated account or app identity to have write, maintain, or admin access on each repository to list its collaborators. For a classic personal access token, GitHub documents the repo and read:org scopes. Organization policies or SSO may require token approval.
 
 ## Daily email report
 
@@ -29,9 +30,9 @@ Add these repository settings to Settings → Secrets and variables → Actions:
 
 ### Repository secrets
 
-- AUDIT_GH_TOKEN: the read-only GitHub token described above.
+- AUDIT_GH_TOKEN: a fine-grained token with Metadata: read for each target repository. The identity behind the token must also have write, maintain, or admin access to list collaborators.
 - SMTP_HOST: your email provider's SMTP server.
-- SMTP_PORT: usually 465 for SSL or 587 for STARTTLS.
+- SMTP_PORT: usually 465 for SSL or 587 for STARTTLS. If omitted, the workflow defaults to 587.
 - SMTP_USERNAME: the SMTP account username.
 - SMTP_PASSWORD: SMTP password or app password.
 - MAIL_FROM: sender address accepted by the SMTP account.
